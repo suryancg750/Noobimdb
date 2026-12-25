@@ -55,7 +55,7 @@ def get_tmdb_data(query):
 
     detail_url = (
         f"https://api.themoviedb.org/3/{media_type}/{item_id}"
-        f"?api_key={TMDB_API_KEY}&append_to_response=images,external_ids"
+        f"?api_key={TMDB_API_KEY}&append_to_response=images,external_ids,alternative_titles"
         f"&include_image_language=null,en"
     )
     details = requests.get(detail_url).json()
@@ -74,6 +74,13 @@ def get_tmdb_data(query):
     title = details.get("title") or details.get("name") or "Unknown"
     orig = details.get("original_title") or details.get("original_name") or title
     aka = orig
+alt_titles = details.get("alternative_titles", {}).get("titles", [])
+for t in alt_titles:
+    t_title = t.get("title", "")
+    if t.get("iso_3166_1") == "IN" and t_title.isascii() and t_title.lower() != title.lower():
+        aka = t_title
+        break
+
 
 
     date = details.get("release_date") or details.get("first_air_date") or ""
