@@ -149,13 +149,13 @@ def get_tmdb_data(query):
       langs.append(f"#{name.replace(' ', '')}")
     language = ", ".join(langs)
 
-caption = (
+    caption = (
     f"<b>Movie: {title_link} [{year}]\n"
     f"Genre: {genres_str}\n"
     f"Language: {language}</b>"
-    )
+        )
 
-
+   
     return image_url, caption
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
