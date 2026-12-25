@@ -108,13 +108,10 @@ def get_tmdb_data(query):
 
     title = details.get("title") or details.get("name") or "Unknown"
     orig = details.get("original_title") or details.get("original_name") or title
-    aka = orig
-    alt_titles = details.get("alternative_titles", {}).get("titles", [])
-    for t in alt_titles:
-        t_title = t.get("title", "")
-        if t_title.isascii() and t_title.lower() != title.lower():
-            aka = t_title
-            break
+    aka = anyascii(orig) if not orig.isascii() else orig
+    if not aka or aka.strip() == "":
+                aka = title
+
 
 
 
