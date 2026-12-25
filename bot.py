@@ -73,7 +73,8 @@ def get_tmdb_data(query):
 
     title = details.get("title") or details.get("name") or "Unknown"
     orig = details.get("original_title") or details.get("original_name") or title
-    aka = anyascii(orig)
+    aka = orig
+
 
     date = details.get("release_date") or details.get("first_air_date") or ""
     year = date[:4] if len(date) >= 4 else "N/A"
