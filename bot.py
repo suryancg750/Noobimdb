@@ -1,4 +1,5 @@
 import os
+import re
 import requests
 import threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
@@ -37,27 +38,59 @@ LANG_MAP = {
     "hi": "Hindi", "te": "Telugu", "kn": "Kannada",
     "ko": "Korean", "ja": "Japanese", "es": "Spanish",
     "fr": "French", "de": "German"
-}
 
 def get_tmdb_data(query):
-    url = f"https://api.themoviedb.org/3/search/multi?api_key={TMDB_API_KEY}&query={query}"
-    res = requests.get(url).json()
-    results = res.get("results", [])
-    if not results:
-        return None, None
+    query = query.strip()
+    imdb_match = re.search(r"\b(tt\d{7,9})\b", query)
 
-    item = next((x for x in results if x.get("media_type") in ["movie", "tv"]), None)
+    item = None
+    media_type = None
+    item_id = None
+
+    if imdb_match:
+        imdb_id_query = imdb_match.group(1)
+        find_url = f"https://api.themoviedb.org/3/find/{imdb_id_query}?api_key={TMDB_API_KEY}&external_source=imdb_id"
+        find_res = requests.get(find_url).json()
+        if find_res.get("movie_results"):
+            item = find_res["movie_results"][0]
+            media_type = "movie"
+        elif find_res.get("tv_results"):
+            item = find_res["tv_results"][0]
+            media_type = "tv"
+        if item:
+            item_id = item["id"]
+
     if not item:
-        return None, None
+        year_match = re.search(r"\b(19\d{2}|20\d{2})\b", query)
+        search_year = year_match.group(1) if year_match else None
+        clean_query = re.sub(r"[\(\[]?\b(19\d{2}|20\d{2})\b[\)\]]?", "", query).strip()
 
-    media_type = item["media_type"]
-    item_id = item["id"]
+        url = f"https://api.themoviedb.org/3/search/multi?api_key={TMDB_API_KEY}&query={clean_query}"
+        res = requests.get(url).json()
+        results = res.get("results", [])
+        if not results:
+            return None, None
 
-    detail_url = (
+        valid_items = [x for x in results if x.get("media_type") in ["movie", "tv"]]
+        if search_year:
+            item = next((x for x in valid_items if (x.get("release_date") or x.get("first_air_date") or "").startswith(search_year)), None)
+        if not item:
+            item = valid_items[0] if valid_items else None
+        if not item:
+            return None, None
+
+        media_type = item["media_type"]
+        item_id = item["id"]
+     detail_url = (
         f"https://api.themoviedb.org/3/{media_type}/{item_id}"
         f"?api_key={TMDB_API_KEY}&append_to_response=images,external_ids,alternative_titles"
         f"&include_image_language=null,en"
     )
+
+
+
+
+    
     details = requests.get(detail_url).json()
 
     backdrops = details.get("images", {}).get("backdrops", [])
@@ -77,9 +110,10 @@ def get_tmdb_data(query):
     alt_titles = details.get("alternative_titles", {}).get("titles", [])
     for t in alt_titles:
         t_title = t.get("title", "")
-         if t_title.isascii() and t_title.lower() != title.lower():
+        if t_title.isascii() and t_title.lower() != title.lower():
             aka = t_title
             break
+
 
 
 
