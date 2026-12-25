@@ -88,10 +88,10 @@ def get_tmdb_data(query):
             media_type = item["media_type"]
             item_id = item["id"]
 
-        detail_url = (
-        f"https://api.themoviedb.org/3/{media_type}/{item_id}"
-        f"?api_key={TMDB_API_KEY}&append_to_response=images,external_ids,alternative_titles"
-        f"&include_image_language=null,en"
+    detail_url = (
+    f"https://api.themoviedb.org/3/{media_type}/{item_id}"
+    f"?api_key={TMDB_API_KEY}&append_to_response=images,external_ids,alternative_titles"
+    f"&include_image_language=null,en"
     )
 
 
