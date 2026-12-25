@@ -91,16 +91,26 @@ def get_tmdb_data(query):
 
     genres_str = ", ".join(genres_list) if genres_list else "N/A"
 
-    lang_code = details.get("original_language", "")
-    language = LANG_MAP.get(lang_code, lang_code.upper() or "N/A")
+        langs = []
+    for l in details.get("spoken_languages", []):
+        code = l.get("iso_639_1", "")
+        name = LANG_MAP.get(code, l.get("english_name") or code.upper())
+            tag = f"#{name.replace(' ', '')}"
+            if name and tag not in langs:
+                langs.append(tag)
+
+          
+    if not langs:
+      lang_code = details.get("original_language", "")
+      name = LANG_MAP.get(lang_code, lang_code.upper() or "N/A")
+      langs.append(f"#{name.replace(' ', '')}")
+    language = ", ".join(langs)
 
     caption = (
         f"<b>Movie:</b> {title_link} [{year}]\n"
         f"𝘈𝘭𝘴𝘰 𝘬𝘯𝘰𝘸𝘯 𝘢𝘴: <code>{aka}</code>\n"
         f"<b>Genre:</b> {genres_str}\n"
-        f"<b>Language:</b> #{language.replace(' ', '')}"
-    )
-
+        f"<b>Language:</b> {language}"
 
     return image_url, caption
 
