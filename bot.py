@@ -94,13 +94,13 @@ def get_tmdb_data(query):
 
     genres_str = ", ".join(genres_list) if genres_list else "N/A"
 
-        langs = []
+    langs = []
     for l in details.get("spoken_languages", []):
         code = l.get("iso_639_1", "")
         name = LANG_MAP.get(code, l.get("english_name") or code.upper())
-            tag = f"#{name.replace(' ', '')}"
-            if name and tag not in langs:
-                langs.append(tag)
+        tag = f"#{name.replace(' ', '')}"
+        if name and tag not in langs:
+                    langs.append(tag)
 
           
     if not langs:
