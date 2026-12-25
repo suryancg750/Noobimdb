@@ -83,7 +83,7 @@ def get_tmdb_data(query):
     for g in details.get("genres", []):
         name = g["name"]
         emoji = GENRE_EMOJIS.get(name, "🎬")
-                genres_list.append(f"{emoji} #{name.replace(' ', '').replace('-', '')}")
+        genres_list.append(f"{emoji} #{name.replace(' ', '').replace('-', '')}")
 
     genres_str = ", ".join(genres_list) if genres_list else "N/A"
 
