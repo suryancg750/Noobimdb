@@ -105,12 +105,8 @@ def get_tmdb_data(query):
         image_url = f"https://image.tmdb.org/t/p/w1280{details['backdrop_path']}"
     elif details.get("poster_path"):
         image_url = f"https://image.tmdb.org/t/p/w780{details['poster_path']}"
-title = details.get("title") or details.get("name") or "Unknown"
-orig = details.get("original_title") or details.get("original_name") or title
-if orig.isascii() and orig.strip():
-     aka = orig
-   else:
-      aka = title
+    title = details.get("title") or details.get("name") or "Unknown"
+
 
 
 
