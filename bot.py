@@ -153,11 +153,12 @@ if orig.isascii() and orig.strip():
       langs.append(f"#{name.replace(' ', '')}")
     language = ", ".join(langs)
 
-    caption = (
-        f"<b>Movie:</b> {title_link} [{year}]\n"
-        f"𝘈𝘭𝘴𝘰 𝘬𝘯𝘰𝘸𝘯 𝘢𝘴: <code>{aka}</code>\n"
-        f"<b>Genre:</b> {genres_str}\n"
-        f"<b>Language:</b> {language}" )
+caption = (
+    f"<b>Movie: {title_link} [{year}]\n"
+    f"Genre: {genres_str}\n"
+    f"Language: {language}</b>"
+    )
+
 
     return image_url, caption
 
