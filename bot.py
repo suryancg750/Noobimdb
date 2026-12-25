@@ -7,12 +7,12 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN")
 TMDB_API_KEY = os.environ.get("TMDB_API_KEY")
 
 GENRE_EMOJIS = {
-    "Action": "💥",
+    "Action": "👊",
     "Adventure": "🧭",
-    "Action & Adventure": "💥",
+    "Action & Adventure": "🏔️",
     "Animation": "🎨",
     "Comedy": "😂",
-    "Crime": "🔫",
+    "Crime": "🔪",
     "Documentary": "📽",
     "Drama": "🎭",
     "Family": "👨‍👩‍👧‍👦",
@@ -20,11 +20,11 @@ GENRE_EMOJIS = {
     "Sci-Fi & Fantasy": "🪄",
     "Science Fiction": "🚀",
     "History": "📜",
-    "Horror": "👻",
+    "Horror": "🧟‍♂️",
     "Music": "🎵",
     "Mystery": "🕵️",
     "Romance": "❤️",
-    "Thriller": "🗡",
+    "Thriller": "⚡",
     "War": "⚔️",
     "Western": "🤠"
 }
@@ -83,7 +83,8 @@ def get_tmdb_data(query):
     for g in details.get("genres", []):
         name = g["name"]
         emoji = GENRE_EMOJIS.get(name, "🎬")
-        genres_list.append(f"{emoji} {name}")
+                genres_list.append(f"{emoji} #{name.replace(' ', '').replace('-', '')}")
+
     genres_str = ", ".join(genres_list) if genres_list else "N/A"
 
     lang_code = details.get("original_language", "")
@@ -91,10 +92,11 @@ def get_tmdb_data(query):
 
     caption = (
         f"<b>Movie:</b> {title_link} [{year}]\n"
-        f"<i>Also Known As:</i> {aka}\n"
+        f"𝘈𝘭𝘴𝘰 𝘬𝘯𝘰𝘸𝘯 𝘢𝘴: <code>{aka}</code>\n"
         f"<b>Genre:</b> {genres_str}\n"
-        f"<b>Language:</b> {language}"
+        f"<b>Language:</b> #{language.replace(' ', '')}"
     )
+
 
     return image_url, caption
 
