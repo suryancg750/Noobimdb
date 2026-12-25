@@ -180,9 +180,12 @@ async def search_movie(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await msg.delete()
     if image_url:
-        await update.message.reply_photo(photo=image_url, caption=caption, parse_mode="HTML")
-    else:
-        await update.message.reply_text(caption, parse_mode="HTML", disable_web_page_preview=True)
+        try:
+            await update.message.reply_photo(photo=image_url, caption=caption, parse_mode="HTML")
+        except Exception:
+            await update.message.reply_text(caption, parse_mode="HTML")
+        else:
+        await update.message.reply_text(caption, parse_mode="HTML")
 
 class DummyHandler(BaseHTTPRequestHandler):
     def do_GET(self):
