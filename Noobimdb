@@ -1,0 +1,130 @@
+import os
+import requests
+from telegram import Update
+from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
+
+BOT_TOKEN = os.environ.get("BOT_TOKEN")
+TMDB_API_KEY = os.environ.get("TMDB_API_KEY")
+
+GENRE_EMOJIS = {
+    "Action": "💥",
+    "Adventure": "🧭",
+    "Action & Adventure": "💥",
+    "Animation": "🎨",
+    "Comedy": "😂",
+    "Crime": "🔫",
+    "Documentary": "📽",
+    "Drama": "🎭",
+    "Family": "👨‍👩‍👧‍👦",
+    "Fantasy": "🪄",
+    "Sci-Fi & Fantasy": "🪄",
+    "Science Fiction": "🚀",
+    "History": "📜",
+    "Horror": "👻",
+    "Music": "🎵",
+    "Mystery": "🕵️",
+    "Romance": "❤️",
+    "Thriller": "🗡",
+    "War": "⚔️",
+    "Western": "🤠"
+}
+
+LANG_MAP = {
+    "en": "English", "ml": "Malayalam", "ta": "Tamil",
+    "hi": "Hindi", "te": "Telugu", "kn": "Kannada",
+    "ko": "Korean", "ja": "Japanese", "es": "Spanish",
+    "fr": "French", "de": "German"
+}
+
+def get_tmdb_data(query):
+    url = f"https://api.themoviedb.org/3/search/multi?api_key={TMDB_API_KEY}&query={query}"
+    res = requests.get(url).json()
+    results = res.get("results", [])
+    if not results:
+        return None, None
+
+    item = next((x for x in results if x.get("media_type") in ["movie", "tv"]), None)
+    if not item:
+        return None, None
+
+    media_type = item["media_type"]
+    item_id = item["id"]
+
+    detail_url = (
+        f"https://api.themoviedb.org/3/{media_type}/{item_id}"
+        f"?api_key={TMDB_API_KEY}&append_to_response=images,external_ids"
+        f"&include_image_language=null,en"
+    )
+    details = requests.get(detail_url).json()
+
+    backdrops = details.get("images", {}).get("backdrops", [])
+    textless = [b for b in backdrops if b.get("iso_639_1") is None]
+
+    image_url = None
+    if textless:
+        image_url = f"https://image.tmdb.org/t/p/w1280{textless[0]['file_path']}"
+    elif details.get("backdrop_path"):
+        image_url = f"https://image.tmdb.org/t/p/w1280{details['backdrop_path']}"
+    elif details.get("poster_path"):
+        image_url = f"https://image.tmdb.org/t/p/w780{details['poster_path']}"
+
+    title = details.get("title") or details.get("name") or "Unknown"
+    aka = details.get("original_title") or details.get("original_name") or title
+    date = details.get("release_date") or details.get("first_air_date") or ""
+    year = date[:4] if len(date) >= 4 else "N/A"
+
+    imdb_id = details.get("external_ids", {}).get("imdb_id")
+    if imdb_id:
+        title_link = f'<a href="https://www.imdb.com/title/{imdb_id}/">{title}</a>'
+    else:
+        title_link = f'<a href="https://www.themoviedb.org/{media_type}/{item_id}">{title}</a>'
+
+    genres_list = []
+    for g in details.get("genres", []):
+        name = g["name"]
+        emoji = GENRE_EMOJIS.get(name, "🎬")
+        genres_list.append(f"{emoji} {name}")
+    genres_str = ", ".join(genres_list) if genres_list else "N/A"
+
+    lang_code = details.get("original_language", "")
+    language = LANG_MAP.get(lang_code, lang_code.upper() or "N/A")
+
+    caption = (
+        f"<b>Movie:</b> {title_link} [{year}]\n"
+        f"<i>Also Known As:</i> {aka}\n"
+        f"<b>Genre:</b> {genres_str}\n"
+        f"<b>Language:</b> {language}"
+    )
+
+    return image_url, caption
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Send a movie or series name to get details and a textless backdrop.")
+
+async def search_movie(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.message.text.strip()
+    if not query:
+        return
+
+    msg = await update.message.reply_text("Searching...")
+    image_url, caption = get_tmdb_data(query)
+
+    if not caption:
+        await msg.edit_text("Sorry, no results found.")
+        return
+
+    await msg.delete()
+    if image_url:
+        await update.message.reply_photo(photo=image_url, caption=caption, parse_mode="HTML")
+    else:
+        await update.message.reply_text(caption, parse_mode="HTML", disable_web_page_preview=True)
+
+def main():
+    app = Application.builder().token(BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, search_movie))
+    print("Bot is running...")
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
