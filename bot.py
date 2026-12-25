@@ -85,8 +85,8 @@ def get_tmdb_data(query):
         if not item:
             return None, None
 
-        media_type = item["media_type"]
-        item_id = item["id"]
+            media_type = item["media_type"]
+            item_id = item["id"]
 
         detail_url = (
         f"https://api.themoviedb.org/3/{media_type}/{item_id}"
