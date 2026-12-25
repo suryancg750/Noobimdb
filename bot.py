@@ -43,14 +43,15 @@ LANG_MAP = {
 
 def get_tmdb_data(query):
     query = query.strip()
-    imdb_match = re.search(r"\b(tt\d{7,9})\b", query)
+    imdb_match = re.search(r"(tt\d+)", query, re.IGNORECASE)
+    tmdb_match = re.search(r"themoviedb\.org/(movie|tv)/(\d+)", query, re.IGNORECASE)
 
     item = None
     media_type = None
     item_id = None
 
     if imdb_match:
-        imdb_id_query = imdb_match.group(1)
+        imdb_id_query = imdb_match.group(1).lower()
         find_url = f"https://api.themoviedb.org/3/find/{imdb_id_query}?api_key={TMDB_API_KEY}&external_source=imdb_id"
         find_res = requests.get(find_url).json()
         if find_res.get("movie_results"):
@@ -61,8 +62,11 @@ def get_tmdb_data(query):
             media_type = "tv"
         if item:
             item_id = item["id"]
+    elif tmdb_match:
+        media_type = tmdb_match.group(1).lower()
+        item_id = tmdb_match.group(2)
 
-    if not item:
+    if not item_id:
         year_match = re.search(r"\b(19\d{2}|20\d{2})\b", query)
         search_year = year_match.group(1) if year_match else None
         clean_query = re.sub(r"[\(\[]?\b(19\d{2}|20\d{2})\b[\)\]]?", "", query).strip()
@@ -73,7 +77,7 @@ def get_tmdb_data(query):
         if not results:
             return None, None
 
-        valid_items = [x for x in results if x.get("media_type") in ["movie", "tv"]]
+        valid_items = [x for x in results if x.get("media_type") in ("movie", "tv")]
         if search_year:
             item = next((x for x in valid_items if (x.get("release_date") or x.get("first_air_date") or "").startswith(search_year)), None)
         if not item:
@@ -82,7 +86,8 @@ def get_tmdb_data(query):
             return None, None
 
         media_type = item["media_type"]
-        item_id = item["id"]    
+        item_id = item["id"]
+
         detail_url = (
         f"https://api.themoviedb.org/3/{media_type}/{item_id}"
         f"?api_key={TMDB_API_KEY}&append_to_response=images,external_ids,alternative_titles"
