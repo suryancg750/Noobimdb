@@ -84,7 +84,7 @@ def get_tmdb_data(query):
     else:
         title_link = f'<a href="https://www.themoviedb.org/{media_type}/{item_id}">{title}</a>'
 
-        genres_list = []
+    genres_list = []
     for g in details.get("genres", [])[:3]:
         name = g["name"]
         if "&" in name:
@@ -113,7 +113,7 @@ def get_tmdb_data(query):
         f"<b>Movie:</b> {title_link} [{year}]\n"
         f"𝘈𝘭𝘴𝘰 𝘬𝘯𝘰𝘸𝘯 𝘢𝘴: <code>{aka}</code>\n"
         f"<b>Genre:</b> {genres_str}\n"
-        f"<b>Language:</b> {language}"
+        f"<b>Language:</b> {language}" )
 
     return image_url, caption
 
