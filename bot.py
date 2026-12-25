@@ -38,6 +38,8 @@ LANG_MAP = {
     "hi": "Hindi", "te": "Telugu", "kn": "Kannada",
     "ko": "Korean", "ja": "Japanese", "es": "Spanish",
     "fr": "French", "de": "German"
+}
+
 
 def get_tmdb_data(query):
     query = query.strip()
