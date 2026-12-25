@@ -8,6 +8,7 @@ from telegram.ext import Application, CommandHandler, MessageHandler, filters, C
 from anyascii import anyascii
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 TMDB_API_KEY = os.environ.get("TMDB_API_KEY")
+ALLOWED_USERS = [8792660157]
 
 
 GENRE_EMOJIS = {
@@ -167,9 +168,13 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Send a movie or series name to get details and a textless backdrop.")
 
 async def search_movie(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if update.effective_user.id not in ALLOWED_USERS:
+        return
     query = update.message.text.strip()
     if not query:
         return
+
+  
 
     msg = await update.message.reply_text("Searching...")
     image_url, caption = get_tmdb_data(query)
