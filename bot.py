@@ -2,7 +2,7 @@ import os
 import requests
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
-
+from anyascii import anyascii
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 TMDB_API_KEY = os.environ.get("TMDB_API_KEY")
 
@@ -69,7 +69,9 @@ def get_tmdb_data(query):
         image_url = f"https://image.tmdb.org/t/p/w780{details['poster_path']}"
 
     title = details.get("title") or details.get("name") or "Unknown"
-    aka = details.get("original_title") or details.get("original_name") or title
+    orig = details.get("original_title") or details.get("original_name") or title
+    aka = anyascii(orig)
+
     date = details.get("release_date") or details.get("first_air_date") or ""
     year = date[:4] if len(date) >= 4 else "N/A"
 
@@ -79,9 +81,11 @@ def get_tmdb_data(query):
     else:
         title_link = f'<a href="https://www.themoviedb.org/{media_type}/{item_id}">{title}</a>'
 
-    genres_list = []
-    for g in details.get("genres", []):
+        genres_list = []
+    for g in details.get("genres", [])[:3]:
         name = g["name"]
+        if "&" in name:
+            name = name.split("&")[0].strip()
         emoji = GENRE_EMOJIS.get(name, "🎬")
         genres_list.append(f"{emoji} #{name.replace(' ', '').replace('-', '')}")
 
